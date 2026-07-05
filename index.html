@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MbokaDoba Tickets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#e63946', light: '#ff6b6b', dark: '#c1121f' },
+            secondary: { DEFAULT: '#1d3557', light: '#457b9d' },
+            accent: '#f4a261',
+          },
+          fontFamily: { sans: ['Segoe UI', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <!-- NAVBAR -->
+  <nav id="navbar"></nav>
+
+  <!-- HERO -->
+  <section class="relative bg-secondary text-white overflow-hidden" style="min-height:520px;">
+    <div class="absolute inset-0 bg-gradient-to-br from-secondary via-secondary-light to-primary opacity-90"></div>
+    <div class="absolute inset-0" style="background:url('assets/img/hero-bg.jpg') center/cover no-repeat; opacity:0.18;"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-4 py-24 flex flex-col items-center text-center">
+      <span class="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4">Your #1 Ticketing Platform</span>
+      <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4">Find &amp; Book <span class="text-accent">Amazing Events</span></h1>
+      <p class="text-lg md:text-xl text-blue-100 mb-8 max-w-2xl">Concerts, festivals, sports, theatre &amp; more. Secure your spot in seconds.</p>
+      <form id="hero-search" class="flex flex-col sm:flex-row gap-3 w-full max-w-2xl" onsubmit="heroSearch(event)">
+        <input id="hero-q" type="text" placeholder="Search events, artists, venues…" class="flex-1 px-5 py-3 rounded-lg text-gray-800 text-base outline-none shadow" />
+        <select id="hero-cat" class="px-4 py-3 rounded-lg text-gray-700 outline-none shadow">
+          <option value="">All Categories</option>
+          <option>Concerts</option>
+          <option>Sports</option>
+          <option>Theatre</option>
+          <option>Festivals</option>
+          <option>Comedy</option>
+          <option>Cinema</option>
+        </select>
+        <button type="submit" class="bg-primary hover:bg-primary-dark text-white font-bold px-6 py-3 rounded-lg shadow transition">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CATEGORY PILLS -->
+  <section class="bg-white shadow-sm sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto scrollbar-hide">
+      <button onclick="filterCat('')" class="cat-pill active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition">All</button>
+      <button onclick="filterCat('Concerts')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-music mr-1"></i>Concerts</button>
+      <button onclick="filterCat('Sports')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-futbol mr-1"></i>Sports</button>
+      <button onclick="filterCat('Theatre')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-masks-theater mr-1"></i>Theatre</button>
+      <button onclick="filterCat('Festivals')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-star mr-1"></i>Festivals</button>
+      <button onclick="filterCat('Comedy')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-face-laugh mr-1"></i>Comedy</button>
+      <button onclick="filterCat('Cinema')" class="cat-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold border transition"><i class="fa-solid fa-film mr-1"></i>Cinema</button>
+    </div>
+  </section>
+
+  <!-- FEATURED EVENTS -->
+  <section class="max-w-6xl mx-auto px-4 py-12">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-secondary">Featured Events</h2>
+      <a href="events.html" class="text-primary font-semibold hover:underline text-sm">View all <i class="fa-solid fa-arrow-right ml-1"></i></a>
+    </div>
+    <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- UPCOMING EVENTS -->
+  <section class="bg-gray-100 py-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-secondary">Upcoming Events</h2>
+        <a href="events.html" class="text-primary font-semibold hover:underline text-sm">Browse all <i class="fa-solid fa-arrow-right ml-1"></i></a>
+      </div>
+      <div id="upcoming-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="max-w-6xl mx-auto px-4 py-16 text-center">
+    <h2 class="text-2xl font-bold text-secondary mb-2">How It Works</h2>
+    <p class="text-gray-500 mb-10">Book your tickets in 3 easy steps</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h3 class="font-bold text-lg text-secondary">1. Find Your Event</h3>
+        <p class="text-gray-500 text-sm">Search thousands of events by category, location or date.</p>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl"><i class="fa-solid fa-ticket"></i></div>
+        <h3 class="font-bold text-lg text-secondary">2. Choose Your Tickets</h3>
+        <p class="text-gray-500 text-sm">Pick ticket type, quantity and seat preference.</p>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl"><i class="fa-solid fa-qrcode"></i></div>
+        <h3 class="font-bold text-lg text-secondary">3. Get Your E-Ticket</h3>
+        <p class="text-gray-500 text-sm">Pay securely and receive your QR-coded e-ticket instantly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="bg-secondary text-white py-12">
+    <div class="max-w-2xl mx-auto px-4 text-center">
+      <h2 class="text-2xl font-bold mb-2">Never Miss an Event</h2>
+      <p class="text-blue-200 mb-6">Subscribe and get the latest events delivered to your inbox.</p>
+      <form class="flex flex-col sm:flex-row gap-3" onsubmit="subscribeNewsletter(event)">
+        <input type="email" placeholder="Your email address" class="flex-1 px-4 py-3 rounded-lg text-gray-800 outline-none" required />
+        <button type="submit" class="bg-primary hover:bg-primary-dark font-bold px-6 py-3 rounded-lg transition">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer"></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    function heroSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('hero-q').value;
+      const cat = document.getElementById('hero-cat').value;
+      window.location.href = `events.html?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}`;
+    }
+    function filterCat(cat) {
+      window.location.href = `events.html?cat=${encodeURIComponent(cat)}`;
+    }
+    function subscribeNewsletter(e) {
+      e.preventDefault();
+      showToast('Thanks for subscribing!', 'success');
+      e.target.reset();
+    }
+    // Render homepage
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('navbar');
+      renderFooter('footer');
+      renderEventCards('featured-grid', getFeaturedEvents(), true);
+      renderEventCards('upcoming-grid', getUpcomingEvents());
+    });
+  </script>
+</body>
+</html>

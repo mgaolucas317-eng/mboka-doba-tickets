@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout – MbokaDoba Tickets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#e63946', light: '#ff6b6b', dark: '#c1121f' },
+            secondary: { DEFAULT: '#1d3557', light: '#457b9d' },
+            accent: '#f4a261',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <nav id="navbar"></nav>
+
+  <div class="bg-secondary text-white py-8">
+    <div class="max-w-4xl mx-auto px-4">
+      <h1 class="text-2xl font-extrabold mb-1">Checkout</h1>
+      <!-- Steps -->
+      <div class="flex items-center gap-2 mt-4 text-sm">
+        <span id="step-1-label" class="flex items-center gap-1 font-semibold text-white"><span class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-xs">1</span> Details</span>
+        <span class="flex-1 h-px bg-white/30"></span>
+        <span id="step-2-label" class="flex items-center gap-1 text-white/50"><span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">2</span> Payment</span>
+        <span class="flex-1 h-px bg-white/30"></span>
+        <span id="step-3-label" class="flex items-center gap-1 text-white/50"><span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">3</span> Confirm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- FORM STEPS -->
+    <div class="lg:col-span-2">
+
+      <!-- STEP 1: Personal Details -->
+      <div id="step-1" class="bg-white rounded-xl shadow p-6">
+        <h2 class="font-bold text-secondary text-lg mb-5">Your Details</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">First Name *</label>
+            <input id="fname" type="text" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="John" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Last Name *</label>
+            <input id="lname" type="text" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="Doe" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Email Address *</label>
+            <input id="email" type="email" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="john@example.com" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Phone Number *</label>
+            <input id="phone" type="tel" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="+254 7XX XXX XXX" />
+          </div>
+        </div>
+        <div class="mt-4">
+          <label class="flex items-start gap-2 text-sm text-gray-500 cursor-pointer">
+            <input type="checkbox" id="terms" class="mt-1 accent-primary" />
+            <span>I agree to the <a href="#" class="text-primary hover:underline">Terms &amp; Conditions</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a></span>
+          </label>
+        </div>
+        <button onclick="goToStep2()" class="mt-5 bg-primary text-white font-bold px-8 py-3 rounded-lg hover:bg-primary-dark transition">Continue to Payment <i class="fa-solid fa-arrow-right ml-2"></i></button>
+      </div>
+
+      <!-- STEP 2: Payment -->
+      <div id="step-2" class="bg-white rounded-xl shadow p-6 hidden">
+        <h2 class="font-bold text-secondary text-lg mb-5">Payment Method</h2>
+
+        <!-- Payment Options -->
+        <div class="flex flex-col gap-3 mb-6">
+          <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment" value="mpesa" class="accent-primary" checked onchange="switchPayment(this.value)" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/200px-M-PESA_LOGO-01.svg.png" alt="M-Pesa" class="h-7" onerror="this.style.display='none'" />
+            <span class="font-semibold text-secondary">M-Pesa</span>
+          </label>
+          <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment" value="card" class="accent-primary" onchange="switchPayment(this.value)" />
+            <i class="fa-solid fa-credit-card text-secondary text-xl"></i>
+            <span class="font-semibold text-secondary">Credit / Debit Card</span>
+          </label>
+          <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment" value="bank" class="accent-primary" onchange="switchPayment(this.value)" />
+            <i class="fa-solid fa-building-columns text-secondary text-xl"></i>
+            <span class="font-semibold text-secondary">Bank Transfer</span>
+          </label>
+        </div>
+
+        <!-- M-Pesa Fields -->
+        <div id="pay-mpesa">
+          <label class="block text-xs font-semibold text-gray-500 mb-1">M-Pesa Phone Number</label>
+          <input id="mpesa-phone" type="tel" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary mb-2" placeholder="+254 7XX XXX XXX" />
+          <p class="text-xs text-gray-400"><i class="fa-solid fa-circle-info mr-1"></i>You will receive an STK push to complete payment.</p>
+        </div>
+
+        <!-- Card Fields -->
+        <div id="pay-card" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Card Number</label>
+            <input type="text" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="1234 5678 9012 3456" maxlength="19" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Expiry</label>
+              <input type="text" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="MM / YY" maxlength="7" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">CVV</label>
+              <input type="password" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="•••" maxlength="4" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Cardholder Name</label>
+            <input type="text" class="w-full border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary" placeholder="John Doe" />
+          </div>
+        </div>
+
+        <!-- Bank Transfer Fields -->
+        <div id="pay-bank" class="hidden">
+          <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-600 space-y-1">
+            <p><strong>Bank:</strong> Equity Bank Kenya</p>
+            <p><strong>Account Name:</strong> MbokaDoba Tickets Ltd</p>
+            <p><strong>Account Number:</strong> 0123456789</p>
+            <p><strong>Branch:</strong> Nairobi CBD</p>
+            <p class="text-xs text-gray-400 mt-2">Use your booking reference as the payment reference.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <button onclick="goToStep(1)" class="border border-gray-300 text-gray-600 font-semibold px-6 py-3 rounded-lg hover:bg-gray-50 transition"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
+          <button onclick="goToStep3()" class="flex-1 bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-dark transition"><i class="fa-solid fa-lock mr-2"></i>Pay Now</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Confirmation -->
+      <div id="step-3" class="bg-white rounded-xl shadow p-6 hidden text-center">
+        <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fa-solid fa-circle-check text-green-500 text-4xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-secondary mb-2">Booking Confirmed!</h2>
+        <p class="text-gray-500 mb-1">Your e-tickets have been sent to <span id="conf-email" class="font-semibold text-secondary"></span></p>
+        <p class="text-gray-400 text-sm mb-6">Booking reference: <span id="conf-ref" class="font-bold text-secondary"></span></p>
+
+        <!-- QR Mock -->
+        <div class="inline-block border-2 border-dashed border-gray-200 rounded-xl p-6 mb-6">
+          <div class="w-40 h-40 bg-gray-100 mx-auto flex items-center justify-center rounded-lg">
+            <i class="fa-solid fa-qrcode text-7xl text-gray-400"></i>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">Show this QR at the gate</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="downloadTicket()" class="bg-primary text-white font-bold px-6 py-3 rounded-lg hover:bg-primary-dark transition"><i class="fa-solid fa-download mr-2"></i>Download Ticket</button>
+          <a href="account.html" class="border border-secondary text-secondary font-bold px-6 py-3 rounded-lg hover:bg-secondary hover:text-white transition">My Tickets</a>
+          <a href="index.html" class="border border-gray-300 text-gray-600 font-semibold px-6 py-3 rounded-lg hover:bg-gray-50 transition">Back to Home</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-xl shadow p-5 sticky top-4">
+        <h3 class="font-bold text-secondary mb-4">Order Summary</h3>
+        <div id="order-summary-items" class="space-y-2 text-sm text-gray-600 mb-4"></div>
+        <div class="border-t pt-3 space-y-1 text-sm">
+          <div class="flex justify-between text-gray-500"><span>Subtotal</span><span id="sum-subtotal">KES 0</span></div>
+          <div class="flex justify-between text-gray-500"><span>Service Fee (5%)</span><span id="sum-fee">KES 0</span></div>
+          <div class="flex justify-between font-bold text-secondary mt-2"><span>Total</span><span id="sum-total">KES 0</span></div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <img src="https://www.svgrepo.com/show/331623/visa.svg" alt="Visa" class="h-6" />
+          <img src="https://www.svgrepo.com/show/508701/mastercard.svg" alt="MC" class="h-6" />
+          <span class="text-xs text-gray-400 flex items-center"><i class="fa-solid fa-lock mr-1"></i>Secure Checkout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    let currentStep = 1;
+    let order = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('navbar');
+      renderFooter('footer');
+
+      order = JSON.parse(sessionStorage.getItem('pendingOrder') || 'null');
+      if (!order) { window.location.href = 'index.html'; return; }
+
+      const event = getAllEvents().find(e => e.id === order.eventId);
+      const items = document.getElementById('order-summary-items');
+      let subtotal = 0;
+
+      items.innerHTML = `<p class="font-semibold text-secondary mb-2">${order.eventTitle}</p>`;
+      order.tickets.forEach(t => {
+        const line = t.price * t.qty;
+        subtotal += line;
+        items.innerHTML += `<div class="flex justify-between"><span>${t.qty}x ${t.type}</span><span>KES ${line.toLocaleString()}</span></div>`;
+      });
+      const fee = Math.round(subtotal * 0.05);
+      document.getElementById('sum-subtotal').textContent = `KES ${subtotal.toLocaleString()}`;
+      document.getElementById('sum-fee').textContent = `KES ${fee.toLocaleString()}`;
+      document.getElementById('sum-total').textContent = `KES ${(subtotal + fee).toLocaleString()}`;
+    });
+
+    function goToStep(n) {
+      document.getElementById(`step-${currentStep}`).classList.add('hidden');
+      document.getElementById(`step-${n}`).classList.remove('hidden');
+      updateStepLabels(n);
+      currentStep = n;
+    }
+
+    function updateStepLabels(n) {
+      [1,2,3].forEach(i => {
+        const label = document.getElementById(`step-${i}-label`);
+        const circle = label.querySelector('span');
+        if (i < n) {
+          circle.className = 'w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-xs text-white';
+          circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+          label.className = label.className.replace('text-white/50','text-white');
+        } else if (i === n) {
+          circle.className = 'w-6 h-6 rounded-full bg-primary flex items-center justify-center text-xs text-white';
+          label.classList.remove('text-white/50');
+          label.classList.add('font-semibold','text-white');
+        } else {
+          label.classList.add('text-white/50');
+          label.classList.remove('font-semibold');
+        }
+      });
+    }
+
+    function goToStep2() {
+      const fname = document.getElementById('fname').value.trim();
+      const lname = document.getElementById('lname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const terms = document.getElementById('terms').checked;
+      if (!fname || !lname || !email || !phone) { showToast('Please fill in all required fields.', 'error'); return; }
+      if (!email.includes('@')) { showToast('Please enter a valid email address.', 'error'); return; }
+      if (!terms) { showToast('Please agree to the Terms & Conditions.', 'error'); return; }
+      goToStep(2);
+    }
+
+    function goToStep3() {
+      // Simulate payment processing
+      const btn = document.querySelector('#step-2 button:last-child');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Processing…';
+      btn.disabled = true;
+      setTimeout(() => {
+        const ref = 'MBK' + Date.now().toString().slice(-8);
+        const email = document.getElementById('email').value;
+        document.getElementById('conf-email').textContent = email;
+        document.getElementById('conf-ref').textContent = ref;
+
+        // Save to my tickets
+        const myTickets = JSON.parse(localStorage.getItem('myTickets') || '[]');
+        myTickets.push({ ...order, ref, email, date: new Date().toISOString(), status: 'confirmed' });
+        localStorage.setItem('myTickets', JSON.stringify(myTickets));
+        sessionStorage.removeItem('pendingOrder');
+
+        goToStep(3);
+      }, 2200);
+    }
+
+    function switchPayment(val) {
+      document.getElementById('pay-mpesa').classList.toggle('hidden', val !== 'mpesa');
+      document.getElementById('pay-card').classList.toggle('hidden', val !== 'card');
+      document.getElementById('pay-bank').classList.toggle('hidden', val !== 'bank');
+    }
+
+    function downloadTicket() {
+      showToast('Ticket downloaded (demo mode)', 'success');
+    }
+  </script>
+</body>
+</html>

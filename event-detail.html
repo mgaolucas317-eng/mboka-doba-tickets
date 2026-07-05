@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Detail – MbokaDoba Tickets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#e63946', light: '#ff6b6b', dark: '#c1121f' },
+            secondary: { DEFAULT: '#1d3557', light: '#457b9d' },
+            accent: '#f4a261',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <nav id="navbar"></nav>
+
+  <!-- HERO BANNER -->
+  <div id="event-hero" class="relative bg-secondary text-white" style="min-height:320px;"></div>
+
+  <div class="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- LEFT: Event Info -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Breadcrumb -->
+      <nav class="text-sm text-gray-400">
+        <a href="index.html" class="hover:text-primary">Home</a>
+        <span class="mx-2">/</span>
+        <a href="events.html" class="hover:text-primary">Events</a>
+        <span class="mx-2">/</span>
+        <span id="bc-title" class="text-gray-600"></span>
+      </nav>
+
+      <!-- Title Block -->
+      <div id="event-title-block"></div>
+
+      <!-- Tabs -->
+      <div class="border-b flex gap-6">
+        <button onclick="showTab('about')" id="tab-about" class="tab-btn pb-3 font-semibold text-primary border-b-2 border-primary text-sm">About</button>
+        <button onclick="showTab('lineup')" id="tab-lineup" class="tab-btn pb-3 font-semibold text-gray-400 border-b-2 border-transparent text-sm">Line-up</button>
+        <button onclick="showTab('venue')" id="tab-venue" class="tab-btn pb-3 font-semibold text-gray-400 border-b-2 border-transparent text-sm">Venue</button>
+      </div>
+
+      <div id="tab-about-content" class="tab-content"></div>
+      <div id="tab-lineup-content" class="tab-content hidden"></div>
+      <div id="tab-venue-content" class="tab-content hidden"></div>
+    </div>
+
+    <!-- RIGHT: Ticket Box -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-xl shadow-lg p-6 sticky top-4">
+        <h3 class="font-bold text-secondary text-lg mb-4">Select Tickets</h3>
+        <div id="ticket-types" class="space-y-3 mb-5"></div>
+        <div class="border-t pt-4 mb-4">
+          <div class="flex justify-between text-sm text-gray-500 mb-1">
+            <span>Subtotal</span>
+            <span id="subtotal">KES 0</span>
+          </div>
+          <div class="flex justify-between text-sm text-gray-500 mb-1">
+            <span>Service Fee (5%)</span>
+            <span id="service-fee">KES 0</span>
+          </div>
+          <div class="flex justify-between font-bold text-secondary text-base mt-2">
+            <span>Total</span>
+            <span id="total">KES 0</span>
+          </div>
+        </div>
+        <button onclick="proceedToCheckout()" id="checkout-btn" class="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-dark transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          <i class="fa-solid fa-lock mr-2"></i>Buy Tickets
+        </button>
+        <p class="text-xs text-gray-400 text-center mt-3"><i class="fa-solid fa-shield-halved mr-1"></i>Secure &amp; encrypted checkout</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED EVENTS -->
+  <section class="bg-gray-100 py-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-xl font-bold text-secondary mb-6">You May Also Like</h2>
+      <div id="related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const eventId = parseInt(params.get('id'));
+    let currentEvent = null;
+    let ticketSelections = {};
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('navbar');
+      renderFooter('footer');
+
+      currentEvent = getAllEvents().find(e => e.id === eventId);
+      if (!currentEvent) {
+        document.body.innerHTML += '<div class="text-center py-24 text-gray-400 text-xl">Event not found.</div>';
+        return;
+      }
+
+      // Hero
+      document.getElementById('event-hero').innerHTML = `
+        <div class="absolute inset-0" style="background:linear-gradient(to right, #1d3557ee, #1d355799);"></div>
+        <div class="relative z-10 max-w-6xl mx-auto px-4 py-16 flex flex-col md:flex-row gap-8 items-center">
+          <img src="${currentEvent.image}" alt="${currentEvent.title}" class="w-48 h-48 object-cover rounded-2xl shadow-2xl flex-shrink-0" onerror="this.src='assets/img/placeholder.jpg'" />
+          <div>
+            <span class="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">${currentEvent.category}</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold mt-3 mb-2">${currentEvent.title}</h1>
+            <div class="flex flex-wrap gap-4 text-blue-200 text-sm mt-2">
+              <span><i class="fa-solid fa-calendar mr-1"></i>${formatDate(currentEvent.date)}</span>
+              <span><i class="fa-solid fa-clock mr-1"></i>${currentEvent.time}</span>
+              <span><i class="fa-solid fa-location-dot mr-1"></i>${currentEvent.venue}, ${currentEvent.location}</span>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById('bc-title').textContent = currentEvent.title;
+
+      // Title block
+      document.getElementById('event-title-block').innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">${currentEvent.category}</span>
+          ${currentEvent.soldOut ? '<span class="text-xs font-bold bg-red-100 text-red-600 px-3 py-1 rounded-full">SOLD OUT</span>' : ''}
+        </div>
+        <h2 class="text-2xl font-bold text-secondary mt-2">${currentEvent.title}</h2>
+        <div class="flex flex-wrap gap-4 text-gray-500 text-sm mt-2">
+          <span><i class="fa-solid fa-calendar mr-1 text-primary"></i>${formatDate(currentEvent.date)}</span>
+          <span><i class="fa-solid fa-clock mr-1 text-primary"></i>${currentEvent.time}</span>
+          <span><i class="fa-solid fa-location-dot mr-1 text-primary"></i>${currentEvent.venue}, ${currentEvent.location}</span>
+        </div>`;
+
+      // About tab
+      document.getElementById('tab-about-content').innerHTML = `
+        <p class="text-gray-600 leading-relaxed">${currentEvent.description}</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
+          <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <i class="fa-solid fa-users text-primary text-xl mb-1"></i>
+            <p class="text-xs text-gray-500">Capacity</p>
+            <p class="font-bold text-secondary">${currentEvent.capacity.toLocaleString()}</p>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <i class="fa-solid fa-tag text-primary text-xl mb-1"></i>
+            <p class="text-xs text-gray-500">From</p>
+            <p class="font-bold text-secondary">KES ${currentEvent.minPrice.toLocaleString()}</p>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <i class="fa-solid fa-hourglass-half text-primary text-xl mb-1"></i>
+            <p class="text-xs text-gray-500">Duration</p>
+            <p class="font-bold text-secondary">${currentEvent.duration}</p>
+          </div>
+        </div>`;
+
+      // Lineup tab
+      document.getElementById('tab-lineup-content').innerHTML = currentEvent.lineup
+        ? `<ul class="space-y-3">${currentEvent.lineup.map(a => `
+            <li class="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3">
+              <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">${a[0]}</div>
+              <span class="font-medium text-secondary">${a}</span>
+            </li>`).join('')}</ul>`
+        : '<p class="text-gray-400">Lineup information not available.</p>';
+
+      // Venue tab
+      document.getElementById('tab-venue-content').innerHTML = `
+        <div class="space-y-3">
+          <p class="font-bold text-secondary text-lg">${currentEvent.venue}</p>
+          <p class="text-gray-500"><i class="fa-solid fa-location-dot mr-2 text-primary"></i>${currentEvent.location}</p>
+          <div class="bg-gray-200 rounded-xl h-48 flex items-center justify-center text-gray-400">
+            <i class="fa-solid fa-map-location-dot text-4xl"></i>
+            <span class="ml-3">Map view</span>
+          </div>
+        </div>`;
+
+      // Ticket types
+      currentEvent.tickets.forEach(t => {
+        ticketSelections[t.type] = 0;
+      });
+      renderTicketTypes();
+
+      // Related events
+      const related = getAllEvents().filter(e => e.category === currentEvent.category && e.id !== currentEvent.id).slice(0, 4);
+      renderEventCards('related-grid', related);
+    });
+
+    function renderTicketTypes() {
+      const container = document.getElementById('ticket-types');
+      container.innerHTML = currentEvent.tickets.map(t => `
+        <div class="border rounded-lg p-3 ${t.available === 0 ? 'opacity-50' : ''}">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <p class="font-semibold text-secondary text-sm">${t.type}</p>
+              <p class="text-xs text-gray-400">${t.description}</p>
+            </div>
+            <p class="font-bold text-primary text-sm">KES ${t.price.toLocaleString()}</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400">${t.available > 0 ? `${t.available} left` : 'Sold out'}</span>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty('${t.type}', -1)" class="w-7 h-7 rounded-full border flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition text-sm">−</button>
+              <span id="qty-${t.type}" class="w-5 text-center font-bold text-secondary text-sm">${ticketSelections[t.type]}</span>
+              <button onclick="changeQty('${t.type}', 1)" class="w-7 h-7 rounded-full border flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition text-sm" ${t.available === 0 ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+        </div>`).join('');
+      updateTotal();
+    }
+
+    function changeQty(type, delta) {
+      const ticket = currentEvent.tickets.find(t => t.type === type);
+      const newVal = Math.max(0, Math.min(ticket.available, ticketSelections[type] + delta));
+      ticketSelections[type] = newVal;
+      document.getElementById(`qty-${type}`).textContent = newVal;
+      updateTotal();
+    }
+
+    function updateTotal() {
+      let subtotal = 0;
+      currentEvent.tickets.forEach(t => {
+        subtotal += t.price * ticketSelections[t.type];
+      });
+      const fee = Math.round(subtotal * 0.05);
+      const total = subtotal + fee;
+      document.getElementById('subtotal').textContent = `KES ${subtotal.toLocaleString()}`;
+      document.getElementById('service-fee').textContent = `KES ${fee.toLocaleString()}`;
+      document.getElementById('total').textContent = `KES ${total.toLocaleString()}`;
+      document.getElementById('checkout-btn').disabled = subtotal === 0;
+    }
+
+    function proceedToCheckout() {
+      const selected = currentEvent.tickets
+        .filter(t => ticketSelections[t.type] > 0)
+        .map(t => ({ type: t.type, price: t.price, qty: ticketSelections[t.type] }));
+      const order = { eventId: currentEvent.id, eventTitle: currentEvent.title, tickets: selected };
+      sessionStorage.setItem('pendingOrder', JSON.stringify(order));
+      window.location.href = 'checkout.html';
+    }
+
+    function showTab(name) {
+      ['about','lineup','venue'].forEach(t => {
+        document.getElementById(`tab-${t}-content`).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('text-primary', t === name);
+        btn.classList.toggle('border-primary', t === name);
+        btn.classList.toggle('text-gray-400', t !== name);
+        btn.classList.toggle('border-transparent', t !== name);
+      });
+    }
+  </script>
+</body>
+</html>
